@@ -1,0 +1,39 @@
+
+name: Defort Dylib Builder
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Defort
+        run: |
+          mkdir -p build
+
+          xcrun --sdk iphoneos clang \
+            -dynamiclib \
+            -arch arm64 \
+            -fobjc-arc \
+            -miphoneos-version-min=15.0 \
+            -isysroot "$(xcrun --sdk iphoneos --show-sdk-path)" \
+            -framework Foundation \
+            -framework UIKit \
+            -framework CoreGraphics \
+            -framework SafariServices \
+            -framework AudioToolbox \
+            -framework QuartzCore \
+            DefortWelcome.m \
+            -o build/DefortWelcome.dylib
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Defort-Dylib
+          path: build/DefortWelcome.dylib
+          if-no-files-found: error
